@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="SD 高達 G 世代 創世獎勵完成清單，依作品關卡摺疊整理並保存勾選進度。">
+  <title>SD 高達 G 世代｜創世獎勵清單</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf6ff;
+      --muted: #9fb1c6;
+      --line: rgba(158, 196, 229, .18);
+      --panel: rgba(12, 29, 48, .86);
+      --panel-strong: #0f263d;
+      --navy: #07111f;
+      --cyan: #38d8ff;
+      --cyan-soft: rgba(56, 216, 255, .13);
+      --amber: #ffcf4a;
+      --red: #ff5964;
+      --green: #52e0a1;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% -10%, rgba(56, 216, 255, .17), transparent 32rem),
+        radial-gradient(circle at 86% 10%, rgba(255, 89, 100, .10), transparent 27rem),
+        linear-gradient(160deg, #050b14 0%, var(--navy) 45%, #081827 100%);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .28;
+      background-image:
+        linear-gradient(rgba(95, 187, 224, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(95, 187, 224, .06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    button, input, select { font: inherit; }
+
+    button, summary, label, input[type="checkbox"] { -webkit-tap-highlight-color: transparent; }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid rgba(56, 216, 255, .72);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 70px;
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--cyan);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      box-shadow: 0 0 16px rgba(56, 216, 255, .7);
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.3rem);
+      line-height: 1.02;
+      letter-spacing: -.055em;
+    }
+
+    h1 span { color: var(--amber); }
+
+    .intro {
+      margin: 14px 0 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .overall {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(18, 44, 70, .96), rgba(8, 22, 38, .94));
+      box-shadow: var(--shadow);
+    }
+
+    .overall::after {
+      content: "G";
+      position: absolute;
+      right: -9px;
+      bottom: -56px;
+      color: rgba(56, 216, 255, .055);
+      font-size: 10rem;
+      font-weight: 950;
+      line-height: 1;
+      transform: skewX(-10deg);
+    }
+
+    .overall-label {
+      position: relative;
+      z-index: 1;
+      color: var(--muted);
+      font-size: .83rem;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .overall-number {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 6px 0 13px;
+    }
+
+    .overall-number strong {
+      font-size: clamp(2.2rem, 5vw, 3.7rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+
+    .overall-number span { color: var(--muted); }
+
+    .progress-track {
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.09);
+    }
+
+    .progress-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 16px rgba(56, 216, 255, .45);
+      transition: width .25s ease;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: minmax(230px, 1fr) auto auto;
+      gap: 10px;
+      margin: 0 0 22px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(7, 17, 31, .88);
+      box-shadow: 0 14px 35px rgba(0,0,0,.22);
+      backdrop-filter: blur(18px);
+    }
+
+    .search-wrap { position: relative; }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      width: 19px;
+      height: 19px;
+      color: var(--muted);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .control {
+      width: 100%;
+      min-height: 46px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255,255,255,.055);
+    }
+
+    input.control {
+      padding: 10px 14px 10px 43px;
+    }
+
+    select.control {
+      min-width: 132px;
+      padding: 10px 36px 10px 13px;
+    }
+
+    .actions { display: flex; gap: 8px; }
+
+    .button {
+      min-height: 46px;
+      padding: 9px 14px;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255,255,255,.055);
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, transform .15s ease;
+    }
+
+    .button:hover {
+      border-color: rgba(56,216,255,.52);
+      background: var(--cyan-soft);
+      transform: translateY(-1px);
+    }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 2px 13px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+
+    .status-line strong { color: var(--ink); }
+
+    .stages { display: grid; gap: 14px; }
+
+    details.stage {
+      overflow: clip;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(10, 25, 42, .8);
+      box-shadow: 0 10px 30px rgba(0,0,0,.16);
+    }
+
+    details.stage[open] { border-color: rgba(56, 216, 255, .28); }
+
+    details.stage[hidden] { display: none; }
+
+    .stage-summary {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 74px;
+      padding: 14px 18px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stage-summary::-webkit-details-marker { display: none; }
+
+    .stage-index {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(56, 216, 255, .35);
+      border-radius: 10px;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      font-size: .76rem;
+      font-weight: 850;
+      letter-spacing: .06em;
+    }
+
+    .stage-title {
+      min-width: 0;
+      font-size: 1.03rem;
+      font-weight: 780;
+      letter-spacing: .005em;
+    }
+
+    .stage-meta {
+      color: var(--muted);
+      font-size: .84rem;
+      white-space: nowrap;
+    }
+
+    .stage-meta b { color: var(--green); }
+
+    .chevron {
+      width: 22px;
+      height: 22px;
+      color: var(--muted);
+      transition: transform .2s ease;
+    }
+
+    details[open] .chevron { transform: rotate(180deg); }
+
+    .mission-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+
+    .mission {
+      position: relative;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+      transition: border-color .18s ease, background .18s ease, opacity .18s ease;
+    }
+
+    .mission:hover { border-color: rgba(56,216,255,.35); }
+
+    .mission.is-done {
+      border-color: rgba(82,224,161,.28);
+      background: rgba(82,224,161,.055);
+    }
+
+    .mission[hidden] { display: none; }
+
+    .mission-label {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 13px;
+      min-height: 100%;
+      padding: 16px;
+      cursor: pointer;
+    }
+
+    .mission-check {
+      appearance: none;
+      display: grid;
+      place-content: center;
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      margin: 2px 0 0;
+      border: 2px solid #6f879d;
+      border-radius: 7px;
+      background: rgba(0,0,0,.16);
+      cursor: pointer;
+    }
+
+    .mission-check::before {
+      content: "";
+      width: 11px;
+      height: 6px;
+      border: solid #052116;
+      border-width: 0 0 3px 3px;
+      opacity: 0;
+      transform: translateY(-1px) rotate(-45deg) scale(.5);
+      transition: opacity .12s ease, transform .12s ease;
+    }
+
+    .mission-check:checked {
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .mission-check:checked::before {
+      opacity: 1;
+      transform: translateY(-1px) rotate(-45deg) scale(1);
+    }
+
+    .mission-copy { min-width: 0; }
+
+    .mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+
+    .mission-no {
+      color: var(--cyan);
+      font-size: .77rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .done-label {
+      color: transparent;
+      font-size: .73rem;
+      font-weight: 780;
+      letter-spacing: .06em;
+      transition: color .15s ease;
+    }
+
+    .is-done .done-label { color: var(--green); }
+
+    .description {
+      margin: 0;
+      color: #dce8f3;
+      line-height: 1.68;
+    }
+
+    .is-done .description {
+      color: #8ea6b7;
+      text-decoration: line-through;
+      text-decoration-color: rgba(142, 166, 183, .55);
+    }
+
+    .reward {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 11px;
+      padding-top: 10px;
+      color: #ffe28b;
+      border-top: 1px dashed rgba(255,207,74,.25);
+      font-size: .9rem;
+    }
+
+    .reward b {
+      flex: 0 0 auto;
+      color: var(--amber);
+      font-size: .75rem;
+      letter-spacing: .08em;
+    }
+
+    .empty {
+      display: none;
+      padding: 50px 24px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    .empty.visible { display: block; }
+
+    .footnote {
+      margin: 25px 4px 0;
+      color: #7890a5;
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      .masthead { grid-template-columns: 1fr; gap: 20px; }
+      .overall { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 18px; }
+      .overall-number { margin: 0; }
+      .progress-track { grid-column: 1 / -1; margin-top: 12px; }
+      .toolbar { grid-template-columns: 1fr auto; }
+      .search-wrap { grid-column: 1 / -1; }
+      .mission-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 22px; }
+      .toolbar { position: static; grid-template-columns: 1fr; }
+      .search-wrap { grid-column: auto; }
+      select.control { min-width: 0; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .button { padding-inline: 10px; }
+      .stage-summary { grid-template-columns: auto 1fr auto; gap: 10px; padding: 13px; }
+      .stage-meta { grid-column: 2 / 3; }
+      .chevron { grid-column: 3; grid-row: 1 / 3; }
+      .mission-list { padding: 0 8px 8px; }
+      .mission-label { padding: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <div class="eyebrow">Mission Archive</div>
+        <h1>SD 高達 G 世代<br><span>創世獎勵清單</span></h1>
+        <p class="intro">依作品關卡整理，共 221 項。勾選進度會自動保存在目前的瀏覽器中。</p>
+      </div>
+      <section class="overall" aria-label="總完成進度">
+        <div class="overall-label">Overall progress</div>
+        <div class="overall-number"><strong id="doneCount">0</strong><span>/ 221</span></div>
+        <div class="progress-track" role="progressbar" aria-label="總完成進度" aria-valuemin="0" aria-valuemax="221" aria-valuenow="0">
+          <span class="progress-fill" id="progressFill"></span>
+        </div>
+      </section>
+    </header>
+
+    <section class="toolbar" aria-label="清單工具">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+        <label class="sr-only" for="searchInput" hidden>搜尋任務、條件或獎勵</label>
+        <input class="control" id="searchInput" type="search" placeholder="搜尋任務、條件或獎勵…" autocomplete="off">
+      </div>
+      <select class="control" id="statusFilter" aria-label="依完成狀態篩選">
+        <option value="all">全部狀態</option>
+        <option value="pending">只看未完成</option>
+        <option value="done">只看已完成</option>
+      </select>
+      <div class="actions">
+        <button class="button" type="button" id="expandAll">全部展開</button>
+        <button class="button" type="button" id="collapseAll">全部收合</button>
+      </div>
+    </section>
+
+    <div class="status-line" aria-live="polite">
+      <span id="resultCount">顯示 221 項</span>
+      <span><strong id="remainingCount">221</strong> 項未完成</span>
+    </div>
+
+    <section class="stages" id="stages" aria-label="關卡獎勵清單"></section>
+    <div class="empty" id="emptyState">找不到符合目前條件的項目。</div>
+    <p class="footnote">內容依原始 TXT 整理；原文編號與措辭均保留。</p>
+  </main>
+
+  <script>
+    const DATA = [{"name":"機動戰士高達","items":[{"id":"mission-1","number":"1","reward":"","description":"一年戰爭的英雄 阿姆羅（阿寶）搭乘的機體GET值MAX。獎勵 阿姆羅 雷"},{"id":"mission-2","number":"2","reward":"","description":"赤色彗星 自軍含NPC機體一台，2回合以內連續行動4回發動，且敵機擊破。（我方一台機體兩回合內連 續擊破敵6機即可達成）獎勵 夏亞 阿茲納布爾(馬沙）"},{"id":"mission-3","number":"3","reward":"拉拉 辛","description":"光之宇宙 埃魯美斯生產列表登錄"},{"id":"mission-4","number":"4","reward":"塞拉 馬斯","description":"被忘卻的吉翁遺物 完成《機動戰士高達》劇本"},{"id":"mission-5","number":"5","reward":"凱 希汀 &哈亞特（小林）","description":"歷戰的勇士 完成06《宇宙要塞阿巴瓦克》章節"},{"id":"mission-6","number":"6","reward":"布萊德 諾亞 &NT部隊","description":"相逢在宇宙 白色木馬生產序列登錄"},{"id":"mission-7","number":"7","reward":"リュウ 木セイ（龍 何塞？）","description":"悲創的決定 核戰機生產列表登錄"},{"id":"mission-8","number":"8","reward":"斯雷卡 羅 スレッガー・ロウ","description":"所羅門的漩渦 完成05《所羅門攻略戰》章節"},{"id":"mission-9","number":"9","reward":"瑪姬露達‧阿賈 マチルダ・アジャン","description":"第136聯隊補給部隊 強化晶片10個以上生產列表登錄"},{"id":"mission-10","number":"10","reward":"卡魯瑪 扎比","description":"北美方面軍司令官 完成02《卡魯瑪出擊》章節"},{"id":"mission-11","number":"11","reward":"蘭巴 拉魯ランバ・ラル","description":"青色巨星 03章節《激鬥憎深》中，阿姆羅與蘭巴拉魯發生一次交戰後，阿姆羅在將其擊墜。"},{"id":"mission-12","number":"12","reward":"克拉歐蕾・哈蒙 &高森・格拉漢姆","description":"蘭巴拉魯隊 完成03《激鬥憎深》章節"},{"id":"mission-13","number":"12","reward":"蓋亞&司令部附屬特務小隊。","description":"黑色三連星 自軍含NPC三機支援的情況下，對戰艦進行弱點攻擊，並且擊沉。"},{"id":"mission-14","number":"14","reward":"阿卡巴那(赤鼻）","description":"賈布羅總戰力 完成04《逝於賈布羅》章節"},{"id":"mission-15","number":"15","reward":"馬克貝（麥高比）","description":"德克薩斯的攻防 強人生產序列登錄"},{"id":"mission-16","number":"16","reward":"多茲魯 扎比 (湯義剛)","description":"恐怖!機動比克薩姆 05《所羅門攻略戰》中阿姆羅擊破多茲魯"},{"id":"mission-17","number":"17","reward":"姬西莉亞 扎比","description":"光芒的阿巴瓦克 06 《宇宙要塞阿巴瓦克》中，在同一天里擊沉多洛斯，多洛瓦。"},{"id":"mission-18","number":"18","reward":"基連 扎比 《機動戰士高達》《MSIGLOO》《CROSS DIMENSION 0079》《吉翁前線》 《Lost War Cheronicles》《MISSING LINK》《口袋中的戰爭》完成以上劇本全部章節","description":"布里迪休作戰 完成一年戰爭(UC0079)全劇本中，以或含吉翁公國軍視點的描述劇情的全章節。"},{"id":"mission-19","number":"19","reward":"銅級強化晶片","description":"V作戰 01《高逹立於大地》章節中騾子用光刀擊墜迪尼姆。"},{"id":"mission-20","number":"20","reward":"銀級強化晶片","description":"哀 戰士 04《逝於賈布羅》章節中，騾子（阿寶）在敵方回合擊墜鴨子（馬沙）。"},{"id":"mission-21","number":"21","reward":"","description":"最後的雪CD 06 《宇宙要塞阿巴瓦克》章節中，半壞高達擊破鴨子。獎勵 金級強化晶片"}]},{"name":"MSIGLOO","items":[{"id":"mission-22","number":"22","reward":"歐利王 麥","description":"實戰評價實驗 自軍戰艦配屬整備值200以上的船員後，完成任意章節。"},{"id":"mission-23","number":"23","reward":"","description":"地球軌道戰 03《軌道上疾馳的幻影》章節中，3回合內，敵軍6機以上擊墜。獎勵 莫妮克&比迪托"},{"id":"mission-24","number":"24","reward":"馬魯汀&第603技術實驗隊","description":"船夫的驕傲 約茲漢姆生產序列登錄"},{"id":"mission-25","number":"25","reward":"阿里山多羅","description":"大炮屋的矜持 完成01《大蛇消失在魯姆》章節"},{"id":"mission-26","number":"26","reward":"迪梅西艾爾 索涅","description":"機動坦克評價實驗 完成02《遠吠染上夕日》章節"},{"id":"mission-27","number":"27","reward":"夏 留克 丟帕爾","description":"幽靈戰士 完成03《軌道上疾馳的幻影》章節"},{"id":"mission-28","number":"28","reward":"銅級強化晶片","description":"魯姆戰役 01《大蛇消失在魯姆》章節中見證堅船巨炮時代的完結。"},{"id":"mission-29","number":"29","reward":"維爾納 霍爾班","description":"海兵隊員的生涯 完成04《從賈布羅上空望見海洋》章節。"},{"id":"mission-30","number":"30","reward":"埃爾文","description":"學徒兵動員 05《歸於雷鳴中的靈魂》章節中埃爾文擊破敵機3機以上。"},{"id":"mission-31","number":"31","reward":"貝爾布托 馮 卡斯貝","description":"鈍色光與海 完成05《歸於雷鳴中的靈魂》章節"},{"id":"mission-32","number":"32","reward":"","description":"軌道游擊戰 04《從賈布羅上空望見海洋》章節中6回合以內全殲敵艦。獎勵 銀強化晶片"},{"id":"mission-33","number":"33","reward":"","description":"0079默示錄 05《歸於雷鳴中的靈魂》章節中3回合以內約茲漢姆目標地點到達。獎勵 金強化晶片"}]},{"name":"第08MS小隊","items":[{"id":"mission-34","number":"34","reward":"希羅 阿瑪達","description":"理想與軍務 希羅搭乘的機體GET值MAX。"},{"id":"mission-35","number":"35","reward":"艾娜 薩哈林","description":"僅剩的唯一希望 完成《第08MS小隊》全部章節。"},{"id":"mission-36","number":"36","reward":"卡琳 喬舒瓦&迪利 桑德斯","description":"東南亞戰線 完成01《密林中的高達》章節。"},{"id":"mission-37","number":"37","reward":"愛德華 馬西斯 &米蓋爾 尼諾里奇","description":"破壞待機命令 氣墊偵察車登錄生產序列。"},{"id":"mission-38","number":"38","reward":"諾里斯 班卡多","description":"震盪的山 02《兩個人的戰爭》章節中，希羅用光刀擊墜諾里斯。"},{"id":"mission-39","number":"39","reward":"","description":"美麗的光之雨 吉尼亞斯主導開發的全部MA登錄生產序列。（阿普塞拉斯系列）獎勵 吉尼亞斯 薩哈林"},{"id":"mission-40","number":"40","reward":"","description":"信賴的時間極限 01《密林中的高達》章節中，4回合以內炮台四座以上擊破。獎勵 銅強化晶片"},{"id":"mission-41","number":"41","reward":"銀強化晶片","description":"拉薩秘密工廠基地殲滅戰 02《兩個人的戰爭》章節中希羅將吉尼亞斯擊破。"}]},{"name":"CROSS DIMENSION 0079","items":[{"id":"mission-42","number":"42","reward":"霍爾克 克萊茵","description":"阿拉蒙之戰 霍爾克搭乘的機體GET值MAX。"},{"id":"mission-43","number":"43","reward":"亨利 普","description":"熱砂之孤狼 02《獻給赴死者門的祈禱》章節中，擊破除對MS地雷和亨利以外的全部敵人後， 霍爾克將亨利完全擊破。"},{"id":"mission-44","number":"44","reward":"達巴&薩那","description":"灼熱的組合 完成01《炎之魔神與沙漠的妖精》章節。 （炎之魔神指YMS-08A伊弗列特 沙漠的妖精指RX-78XX高達皮克西）"},{"id":"mission-45","number":"45","reward":"麥奇&薩姬","description":"新型破壞爭奪戰 完成02《獻給赴死者門的祈禱》章節。"},{"id":"mission-46","number":"46","reward":"銅強化晶片","description":"失散者的戰場 01《炎之魔神與沙漠的妖精》章節中，亨利敵軍兩機以上擊破。"},{"id":"mission-47","number":"47","reward":"銀強化晶片","description":"笑而赴死 02《獻給赴死者門的祈禱》章節中，第一回合以內霍爾克擊破亨利。"}]},{"name":"藍色命運","items":[{"id":"mission-48","number":"48","reward":"勇 卡基瑪（河島）ユウ・カジマ","description":"藍色死神 勇駕駛的機體GET值MAX。"},{"id":"mission-49","number":"49","reward":"尼姆巴斯 施坦森 ニムバス・シュターゼン","description":"EXAM(艾克扎姆）選出的騎士 伊弗列特改生產序列登錄。"},{"id":"mission-50","number":"50","reward":"菲利浦","description":"吉翁掃討作戰 完成02《蒼藍的繼承者》章節。"},{"id":"mission-51","number":"51","reward":"薩瑪那","description":"蒼藍命運 完成01《戰栗的藍色》章節。"},{"id":"mission-52","number":"52","reward":"茉莉","description":"蒼藍的殘照 完成03《被制裁之人》章節"},{"id":"mission-53","number":"53","reward":"瑪麗昂 藍色命運01 02 02尼姆巴斯專用 03，伊弗列特改 ，死亡騎士","description":"蒼色騎士與睡美人 將搭載了EXAM系統的全部機體登錄生產序列。"},{"id":"mission-54","number":"54","reward":"","description":"月下出擊 01《戰栗的藍色》章節中，吉翁基地，三回合以內與藍色命運01遭遇。獎勵 銅晶片"},{"id":"mission-55","number":"55","reward":"","description":"EXAM的真像 03《被制裁之人》章節中，五回合以內勇將尼姆巴斯完全擊破。獎勵 銀晶片"}]},{"name":"殖民衛星墜落之地","items":[{"id":"mission-56","number":"56","reward":"馬斯塔 皮斯 雷恩","description":"殖民衛星墜落之地 完成《殖民衛星墜落之地》全章節。"},{"id":"mission-57","number":"57","reward":"","description":"荒野的迅雷 完成04《月之階梯》章節。獎勵 維休"},{"id":"mission-58","number":"58","reward":"","description":"特林頓基地防衛作戰 完成03《特林頓基地》章節 。獎勵 雷歐"},{"id":"mission-59","number":"59","reward":"麥克","description":"布洛克希爾近郊追擊作戰 完成02《阿斯塔羅斯》章節。"},{"id":"mission-60","number":"60","reward":"阿依達","description":"愛麗絲泉攻略作戰 完成 01《白狗》章節"},{"id":"mission-61","number":"61","reward":"","description":"反抗的狼煙 01《白狗》章節中，同回合內扎古三機以上擊破。"},{"id":"mission-62","number":"62","reward":"金晶片。","description":"休恩登HLV基地攻略作戰 04《月之階梯》章節中，五回合以內擊破萊諾薩拉斯和全部HLV。"}]},{"name":"吉翁前線","items":[{"id":"mission-63","number":"63","reward":"蓋蘭特ゲラート","description":"暗夜之芬里爾隊 暗夜芬里爾隊所屬全MS駕駛員在雇傭列表登錄。"},{"id":"mission-64","number":"64","reward":"魯 羅亞& 麥托 奧斯汀","description":"雷電的侵攻 完成01《芬里爾之牙》章節。"},{"id":"mission-65","number":"65","reward":"尼基 羅伯特&夏羅迪 黑普娜","description":"在戰場奔馳的狼 完成04《只要還有牙》章節。"},{"id":"mission-66","number":"66","reward":"李 斯瓦格&馬尼克","description":"敖德薩的激戰 完成02《敖德薩最前線》章節。"},{"id":"mission-67","number":"67","reward":"林紀夫","description":"眼前的威脅 02《敖德薩最前線》章節中，林紀夫將坂崎擊破。"},{"id":"mission-68","number":"68","reward":"羅菲 芙蘭&聖多羅","description":"狼群的咆哮 完成03《賈布羅攻落作戰》章節。"},{"id":"mission-69","number":"69","reward":"安格","description":"布洛肯的幽靈 04《只要還有牙》章節中，蓋蘭特用ラケーテン バズ（拉甘地 巴祖卡？）將安格擊破"},{"id":"mission-70","number":"70","reward":"","description":"地球侵攻作戰 01《芬里爾之牙》章節中，尼基與夏羅迪將全部的發動設施破壞。獎勵 銅級晶片"},{"id":"mission-71","number":"71","reward":"金級晶片","description":"阻擋前進者 04《只要還有牙》章節中，全HLV未受傷的狀況下發射成功。"}]},{"name":"Lost War Cheronicles","items":[{"id":"mission-72","number":"72","reward":"麥托 比利","description":"達成的理想 完成《機動戰士高達戰記Lost War Cheronicles》劇本全部章節。"},{"id":"mission-73","number":"73","reward":"肯","description":"戰爭的盡頭 玩家戰績的綜合擊破數250機以上達成。"},{"id":"mission-74","number":"74","reward":"","description":"道之選擇 完成02《敖德薩》章節。獎勵 拉里&阿尼休"},{"id":"mission-75","number":"75","reward":"諾艾爾&阿妮","description":"第3獨立機械化混成部隊 完成01《試驗部隊》章節。"},{"id":"mission-76","number":"76","reward":"凱斯基&金克","description":"特別義勇兵部隊 完成04《兩雄決戰》章節。"},{"id":"mission-77","number":"77","reward":"銅級晶片","description":"宇宙遠方 完成03《決意堅定》章節。 由紀&梅"},{"id":"mission-78","number":"78","reward":"","description":"最前線的斗爭 01《試驗部隊》章節中，麥托將多姆（MS-09)擊墜。獎勵 銅級晶片"},{"id":"mission-79","number":"79","reward":"","description":"終戰 04《兩雄決戰》章節中，肯與麥託交戰兩次後，肯擊墜麥托後完成章節。獎勵 銀晶片"}]},{"name":"宇宙、閃光的盡頭","items":[{"id":"mission-80","number":"80","reward":"","description":"希光之先 福特搭乘的機體GET值MAX。獎勵 福特 羅姆菲勒"},{"id":"mission-81","number":"81","reward":"魯斯 克塞爾","description":"閃光的盡頭 完成02《宇宙、閃光的盡頭》章節。"},{"id":"mission-82","number":"82","reward":"吉斯汀 隆伯德&美優 瀧澤","description":"雷光之第16獨立戰隊 完成01《兩個G》章節。"},{"id":"mission-83","number":"83","reward":"","description":"勝者的命運 玩家戰記的綜合擊墜數量500以上達成。獎勵： 馬雷托 桑基諾"},{"id":"mission-84","number":"84","reward":"莉莉婭&馬雷托隊","description":"克拉娜達特戰隊 完成03《和平》章節。"},{"id":"mission-85","number":"85","reward":"銅級晶片","description":"兩條策略 01《兩個G》章節中，薩拉布雷多（木馬級戰艦）將 齊貝（吉翁高速重型巡洋艦）擊沉。"},{"id":"mission-86","number":"86","reward":"","description":"和平的道路 03《和平》章節中，同一回合中將馬雷托隊全員擊墜。獎勵：銀級晶片"}]},{"name":"口袋中的戰爭","items":[{"id":"mission-87","number":"87","reward":"","description":"口袋中的戰爭 視聽巴尼的CD。（完成口袋中的戰爭的全章節）獎勵：阿爾弗雷特"},{"id":"mission-88","number":"88","reward":"","description":"少年的英雄 完成《口袋中的戰爭》全章節。獎勵：巴納多 維斯曼（巴尼）"},{"id":"mission-89","number":"89","reward":"","description":"與少年的約定 阿雷克斯（RX-78NT1)生產序列登錄。獎勵：克里斯琦娜（克里斯）"},{"id":"mission-90","number":"90","reward":"米歇爾 卡明斯基","description":"為了毀滅之物？滅びゆくものの為に 02《戰鬥在宇宙的角落》章節中， 兩回合以內克里斯將米歇爾擊墜。"},{"id":"mission-91","number":"91","reward":"帕蒂 施耐德&獨眼巨人隊","description":"未完成品破壞指令 完成01《少年眼中映出的東西》章節。"},{"id":"mission-92","number":"92","reward":"銅晶片","description":"對戰爭的憧憬 01《少年眼中映出的東西》章節中，巴尼與敵機至少交戰兩次。"},{"id":"mission-93","number":"93","reward":"","description":"名為戰爭的現實 02《戰鬥在宇宙的角落》章節中，將全部的核飛彈破壞後， 克里斯將扎古2改擊墜。獎勵：銀級晶片"}]},{"name":"機動戰士高達戰記 BATTLEFIELD RECORD U C 0081","items":[{"id":"mission-94","number":"94","reward":"","description":"41號作戰的英雄： 由古搭乘的機體GET值MAX。獎勵： 由古·克羅"},{"id":"mission-95","number":"95","reward":"","description":"水天之淚： 04《月面回響，戰士的輓歌》章節中，由古與埃里克交戰一次以上後，由古再將埃里克擊破。獎勵：埃里克"},{"id":"mission-96","number":"96","reward":"","description":"從天空落入海中的水滴： 完成04《月面回響，戰士的輓歌》章節。獎勵：雪莉·艾麗森"},{"id":"mission-97","number":"97","reward":"休·卡特","description":"虛假的和平之鍾： 完成01《游擊特務部隊，出擊！》章節。"},{"id":"mission-98","number":"98","reward":"","description":"幽靈清道夫隊：完成03《宇宙的交差》章節。獎勵：馬奧·涼&羅布·班托雷"},{"id":"mission-99","number":"99","reward":"","description":"連接宇宙的希望 ：03《飛向宇宙的交差》章節中，由古將克里斯托擊破。獎勵：克里斯托"},{"id":"mission-100","number":"100","reward":"埃洛斯·巴蒂&佛利茲","description":"無形騎士： 完成02《吹佛奧古斯塔的風》章節。"},{"id":"mission-101","number":"101","reward":"","description":"賭上矜持的一擊：02《吹佛奧古斯塔的風》章節中，擊墜無形騎士全部隊員後，由古將埃里克擊墜。獎勵：希爾迪·尼伽&菲麗涅·伊斯迪爾"},{"id":"mission-102","number":"102","reward":"","description":"沙漠之風作戰： 01《游擊特務部隊，出擊！》章節中，岩石沙漠地帶里，七回合以內全敵機擊破。獎勵：銅級晶片"},{"id":"mission-103","number":"103","reward":"","description":"向流星許願：04《月面回響，戰士的輓歌》章節中，十回合以內完成章節。獎勵：金晶片"}]},{"name":"機動戰士高達外傳 MISSING LINK","items":[{"id":"mission-104","number":"104","reward":"","description":"斯萊夫·雷斯：特拉維斯久別的兒子，招募序列登錄。獎勵：特拉維斯"},{"id":"mission-105","number":"105","reward":"","description":"馬可西亞斯隊：05話《被粉碎的墓碑》章節中，里貝里奧、基、安妮羅澤都與死亡騎士交過戰後，文森特將死亡騎士擊墜。"},{"id":"mission-106","number":"106","reward":"","description":"純粹的強大：《機動戰士高達外傳 MISSING LINK》全章節中，布雷德駕駛皮克西高達（RX-78XX）總計敵軍10機以上擊破。獎勵：布雷德·里班"},{"id":"mission-107","number":"107","reward":"","description":"背叛與羈絆：完成03《被斬斷的鎖鏈》章節。獎勵：馬文·貝利奧特"},{"id":"mission-108","number":"108","reward":"","description":"舞台後的清潔工：完成01《被奴役的亡靈們》章節。獎勵：愛德華"},{"id":"mission-109","number":"109","reward":"","description":"欲望與信念：自軍出擊戰艦配屬通信值200以上的船員，並且完成任意章節"},{"id":"mission-110","number":"110","reward":"","description":"擁有真正價值的東西：03《被斬斷的鎖鏈》章節中，四回合以內擊破敵機20機以上。獎勵：達古·施耐德"},{"id":"mission-111","number":"111","reward":"","description":"沒有頭銜的王牌部隊：完成04《所羅門落日》章節。獎勵：基·海魯姆托"},{"id":"mission-112","number":"112","reward":"","description":"吞噬靈魂的密林：完成02《被染紅的賈布羅》章節。獎勵：里貝里奧"},{"id":"mission-113","number":"113","reward":"","description":"變革的徵兆：畢肖普（精神力扎古試驗機的一種）生產序列登錄。獎勵：安妮羅澤·羅塞海恩"},{"id":"mission-114","number":"114","reward":"","description":"為了生存的戰鬥：01《被奴役的亡靈們》章節中，文森特將最後的鋼坦克擊破。獎勵：銅級晶片。"},{"id":"mission-115","number":"115","reward":"","description":"墮天魔獸： 05話《被粉碎的墓碑》章節中，三回合內馬可西亞斯隊任意隊員將麥哲倫級重型巡洋艦擊沉。獎勵：金級晶片。"}]},{"name":"機動戰士高達0083 星屑回憶","items":[{"id":"mission-116","number":"116","reward":"","description":"幻之擊墜王：勇駕駛的機體GET值MAX。獎勵：勇·烏拉奇"},{"id":"mission-117","number":"117","reward":"","description":"所羅門的惡夢：完成《機動戰士高達0083 星屑回憶》全部章節。獎勵：安納貝爾·卡托"},{"id":"mission-118","number":"118","reward":"","description":"沒有終點的追擊：完成01《吉翁的殘光》章節。獎勵：傑克·吉斯"},{"id":"mission-119","number":"119","reward":"","description":"謀略的宇宙：03《所羅門的惡夢》章節中，西瑪將勇擊墜。獎勵：薩斯·巴寧古"},{"id":"mission-120","number":"120","reward":"","description":"灼熱升起的陽炎：02《熱砂的攻防戰》章節中，A小隊三回合內與阿爾比翁（飛馬級強襲登路艦7番艦）匯合。獎勵：阿爾法·A·米托&不死身的第四小隊"},{"id":"mission-121","number":"121","reward":"","description":"被政治玩弄的艦船：阿爾比翁登錄生產序列。獎勵：艾巴·辛奈普斯&阿爾比翁隊"},{"id":"mission-122","number":"122","reward":"","description":"欺騙佯動作戰：完成02《熱砂的攻防戰》章節。獎勵：諾伊恩·比特"},{"id":"mission-123","number":"123","reward":"","description":"蒼與輝與炎：瓦爾·瓦羅（蓋利與勇一起修復的MA）生產序列登錄。獎勵：凱利·雷斯那"},{"id":"mission-124","number":"124","reward":"","description":"觀艦式襲擊：03《所羅門的惡夢》章節中，七回合以內，卡托在卡利烏斯生存的狀態下與伯明罕（地球聯邦軍旗艦大艦巨炮主義的象徵，其改型的多戈斯·基亞是提坦斯的旗艦，多戈斯·基亞級塞內拉爾·雷梅爾則又成為地球聯邦軍的旗艦）交戰。獎勵：卡利烏斯·奧托"},{"id":"mission-125","number":"125","reward":"","description":"宇宙之蜉蝣：加貝拉·泰特拉ガーべラ テトラ（紅色角馬，實際是GP系列4番機修改）登錄生產序列。獎勵：西瑪·加拉哈"},{"id":"mission-126","number":"126","reward":"","description":"星之屑作戰：完成03《所羅門的惡夢》章節。獎勵：艾利尤·迪拉茲"},{"id":"mission-127","number":"127","reward":"","description":"高達開發計劃：RX-78GP01與RX-78GP02A登錄生產序列。獎勵：妮娜·巴布爾登"},{"id":"mission-128","number":"128","reward":"","description":"高達強奪：01《吉翁的殘光》章節中，四回合以內擊破卡托。獎勵：銅級晶片。"},{"id":"mission-129","number":"129","reward":"","description":"疾馳的暴風雨：04《阻止的限界點》章節中，勇超強氣以上狀態下，擊破卡托。獎勵：金級晶片"}]},{"name":"動戰士Z高達 A New Translation","items":[{"id":"mission-130","number":"130","reward":"","description":"終極的NEWTYPE：卡繆搭乘的機體GET值MAX。獎勵：卡繆·比丹"},{"id":"mission-131","number":"131","reward":"","description":"吉翁意志的繼承者：古瓦特羅搭乘的機體GET值MAX。獎勵：古瓦特羅·巴吉那"},{"id":"mission-132","number":"132","reward":"","description":"追趕宇宙：06《星星的鼓動是愛》章節中，卡繆將西洛克擊墜。獎勵：帕布迪馬斯·西洛克"},{"id":"mission-133","number":"133","reward":"","description":"鄰人之愛：完成06《星星的鼓動是愛》章節。獎勵：法·尤莉"},{"id":"mission-134","number":"134","reward":"","description":"親愛之物：06《星星的鼓動是愛》章節中，艾瑪與蕾戈亞交戰一次以上，艾瑪將蕾戈亞擊墜。獎勵：蕾戈亞·朗特"},{"id":"mission-135","number":"135","reward":"","description":"賈布羅侵攻作戰：完成02《賈布羅的大地》章節。獎勵：阿波利&羅伯特"},{"id":"mission-136","number":"136","reward":"","description":"克里普斯戰役：阿加瑪（奧古旗艦）生產序列登錄。獎勵：布萊德·諾亞&阿加瑪的船員"},{"id":"mission-137","number":"137","reward":"","description":"月球·進攻：拉迪修生產序列登錄。獎勵：貝肯·貝克納"},{"id":"mission-138","number":"138","reward":"","description":"戰時的戀慕之心：薩拉招募列表登錄。獎勵：卡慈"},{"id":"mission-139","number":"139","reward":"","description":"生銹了的NEWTYPE：03《歸來的人們》章節中，騾子在四個回合內擊墜敵機6機以上。獎勵：阿姆羅·雷"},{"id":"mission-140","number":"140","reward":"","description":"甘迺迪·公共空間·出口：完成03《歸來的人們》章節。獎勵：哈亞特"},{"id":"mission-141","number":"141","reward":"","description":"貝爾托奇卡·奇爾多林：Hi-NEW 高達生產序列登錄。獎勵：貝爾托奇卡·伊瑪"},{"id":"mission-142","number":"142","reward":"","description":"執迷不悟的宿敵：完成04《殖民衛星墜落之日》章節。獎勵：傑利德·美莎"},{"id":"mission-143","number":"143","reward":"","description":"提坦斯的暴走：完成01《星之繼承者》章節。獎勵：卡克里孔"},{"id":"mission-144","number":"144","reward":"","description":"精神·壓力：01《星之繼承者》章節中，卡繆將萊拉擊墜。獎勵：萊拉·米拉·萊拉"},{"id":"mission-145","number":"145","reward":"","description":"虛假的記憶：03《歸來的人們》章節中，卡繆將羅莎米婭擊墜。獎勵：羅莎米婭·巴達姆"},{"id":"mission-146","number":"146","reward":"","description":"穿過白色的黑暗：阿詩瑪生產序列登錄。獎勵：布朗·布爾達克"},{"id":"mission-147","number":"147","reward":"","description":"灰姑娘·鳳：精神力高達生產序列登錄。獎勵：鳳·姆拉薩美"},{"id":"mission-148","number":"148","reward":"","description":"愛戰勝野心：04《殖民衛星墜落之日》章節中，換乘Z高達的卡繆在瑪娃生存的狀態下，擊墜傑利德。獎勵：瑪娃·法拉奧"},{"id":"mission-149","number":"149","reward":"","description":"不虛假的思念：04《殖民衛星墜落之日》章節中，四回合以內破壞核引擎兩座以上。獎勵：薩拉·薩維阿洛夫"},{"id":"mission-150","number":"150","reward":"","description":"野獸：玩家戰績中綜合擊墜數1000機以上達成。獎勵：亞贊·蓋布爾&亞贊隊"},{"id":"mission-151","number":"151","reward":"","description":"吉翁的亡靈：丘貝雷（Q貝雷、卡碧尼）生產序列登錄。獎勵：哈曼·卡恩"},{"id":"mission-152","number":"152","reward":"","description":"阿克西斯的來使：完成05《混沌的盡頭》章節。獎勵：米內巴·拉奧·扎比（湯小美）"},{"id":"mission-153","number":"153","reward":"","description":"綠·洲事變：01《星之繼承者》章節中，卡繆在格林·諾亞內部三回合以內，擊墜傑利德。獎勵：銅級晶片"},{"id":"mission-154","number":"154","reward":"","description":"從天而降之物：05《混沌的盡頭》章節中，卡繆在兩回合以內將傑利德擊墜。獎勵：銀級晶片"},{"id":"mission-155","number":"155","reward":"","description":"刻之淚 ：06《星星的鼓動是愛》章節中，卡繆在六回合以內擊墜希羅克。獎勵：金級晶片"}]},{"name":"機動戰士高達ZZ","items":[{"id":"mission-156","number":"156","reward":"","description":"新的覺醒：傑多搭乘的機體GET值MAX。獎勵：傑多·阿西塔"},{"id":"mission-157","number":"157","reward":"","description":"戰士、再臨：05《為了明日的榮光》章節中，傑多用超級·光·刀（ZZ的普通格鬥武器）將哈曼擊破。獎勵：哈曼·卡恩（女王造型）"},{"id":"mission-158","number":"158","reward":"","description":"震撼：05《為了明日的榮光》章節中，露將格雷米擊墜。獎勵：露·盧卡"},{"id":"mission-159","number":"159","reward":"","description":"香格里拉之魂：完成《機動戰士高達ZZ》全部章節。獎勵：比查·歐萊格&高達小隊"},{"id":"mission-160","number":"160","reward":"","description":"薔薇的騎士道：完成01《發動！ZZ！》章節。獎勵：馬士文·塞羅"},{"id":"mission-161","number":"161","reward":"","description":"鏡子對面的噗露：04《卡繆的聲音》章節中，普露將普露茨擊墜。獎勵：埃爾比·普露"},{"id":"mission-162","number":"162","reward":"","description":"重力下的普露茨：04《卡繆的聲音》章節中,傑多（超強氣以上）用巨大光·刀擊墜普露茨（精神力高達MK2半壞形態）。獎勵：普露茨"},{"id":"mission-163","number":"163","reward":"","description":"墜落的天空：04《卡繆的聲音》章節中,傑多將拉剛擊墜。獎勵：拉剛·達卡朗"},{"id":"mission-164","number":"164","reward":"","description":"鐵壁、加穆爾·芬：05《為了明日的榮光》章節中，超強氣狀態以上的傑多將隱藏機體（達成該章節中的挑戰條件後才會出現的機體）擊破。獎勵：丹尼&3D隊"},{"id":"mission-165","number":"165","reward":"","description":"阿克西斯的戰鬥：利格魯克（勇士的最後發展型）登錄生產序列。獎勵：伊利亞·巴索姆"},{"id":"mission-166","number":"166","reward":"","description":"在宇宙中疾馳的靈魂：蓋瑪爾克生產序列登錄。獎勵：恰拉·絲"},{"id":"mission-167","number":"167","reward":"","description":"雙頭的鷹犬：皇家衛士專用MS（格斯阿爾&格斯埃爾）登錄生產序列。獎勵：蘭斯·基倫 &尼·基倫"},{"id":"mission-168","number":"168","reward":"","description":"基連的私生子：完成05《為了明日的榮光》章節。獎勵：格雷米 ·托托"},{"id":"mission-169","number":"169","reward":"","description":"阿加瑪襲擊計劃：01《發動！ZZ！》章節中，在同一個回合里擊墜蓋蒙與亞贊。獎勵：亞贊&蓋蒙"},{"id":"mission-170","number":"170","reward":"","description":"達喀爾的眼淚：完成03《莉娜的血》章節。獎勵：莉娜·阿西塔"},{"id":"mission-171","number":"171","reward":"","description":"NT的修羅場：01《發動！ZZ！》章節中，換乘ZZ的傑多將馬士文擊破。獎勵：銅級晶片"},{"id":"mission-172","number":"172","reward":"","description":"成年人們的腐敗與墮落：03《莉娜的血》章節中，兩回合內擊墜敵機10機以上。獎勵：銀級晶片"},{"id":"mission-173","number":"173","reward":"","description":"第一次新·吉翁戰爭：05《為了明日的榮光》章節中，傑多在同天內先擊墜普露茨後，在擊墜格雷米。獎勵：金級晶片。"}]},{"name":"機動戰士高達 逆襲的夏亞","items":[{"id":"mission-174","number":"174","reward":"","description":"傳說中的NT：第二次新·吉翁戰爭章節中，阿姆羅駕駛的機體GET值MAX。獎勵：阿姆羅·雷（93遺容）"},{"id":"mission-175","number":"175","reward":"","description":"夏亞的反亂： 第二次新·吉翁戰爭章節中，夏亞駕駛的機體GET值MAX。獎勵：夏亞·阿茲納布爾（93遺容）"},{"id":"mission-176","number":"176","reward":"","description":"隆多·貝爾隊：拉·凱勒姆（隆多·貝爾隊旗艦）生產序列登錄。獎勵：布萊德·諾亞&美蘭"},{"id":"mission-177","number":"177","reward":"","description":"仰望的時間：02《宇宙的彩虹》中章節中，丘涅將蓋拉擊墜。獎勵：蓋拉·蘇"},{"id":"mission-178","number":"178","reward":"","description":"阿克西斯·沖擊：02《宇宙的彩虹》中章節中，凱拉被擊墜後，夏亞在阿克西斯的地表將阿姆羅擊墜。獎勵：珍·亞基"},{"id":"mission-179","number":"179","reward":"","description":"虛假的和平交涉：02《宇宙的彩虹》中章節中，柯絲將古蘭普（柯絲弒父情節）擊沉。柯絲·巴拉亞"},{"id":"mission-180","number":"180","reward":"","description":"天上冒火的東西：01《隕石墜落之處》章節中，阿姆羅在三個回合內將丘涅擊墜。獎勵：丘涅·格斯"},{"id":"mission-181","number":"181","reward":"","description":"地球寒冷化作戰：完成01《隕石墜落之處》章節。獎勵：蕾珍·施耐德"},{"id":"mission-182","number":"182","reward":"","description":"虹色的光輝：完成02《宇宙的彩虹》中章節。獎勵：娜娜伊·米蓋爾"},{"id":"mission-183","number":"183","reward":"","description":"第二次新·吉翁戰爭：01《隕石墜落之處》章節中，三回合內擊墜敵機六機以上。獎勵：銅級晶片"},{"id":"mission-184","number":"184","reward":"","description":"終局的眼淚：02《宇宙的彩虹》中章節中，夏亞與騾子進行MS格鬥戰。獎勵：銀級晶片"}]},{"name":"機動戰士高達 UC","items":[{"id":"mission-185","number":"185","reward":"","description":"可能性之獸：巴納吉駕駛的機體GET值MAX。獎勵：巴納吉·林克斯（富二代）"},{"id":"mission-186","number":"186","reward":"","description":"吉翁的公主：完成《機動戰士高達 UC》全部章節。獎勵：米內巴·拉奧·扎比（又名奧黛麗·班）"},{"id":"mission-187","number":"187","reward":"","description":"悲嘆與後悔的深淵：班西·挪威（利迪搭乘的報喪女妖改裝）生產序列登錄。獎勵：利迪·馬塞納斯（官二代）"},{"id":"mission-188","number":"188","reward":"","description":"夏亞的亡靈：06《彩虹的彼端》章節中，巴納吉與利迪都與普隆達爾（克隆夏亞）交戰後，巴納吉將普隆達爾擊墜。獎勵：布爾·布隆達爾"},{"id":"mission-189","number":"189","reward":"","description":"RE: I AM MARIE（我是瑪麗）：庫夏多利亞·修復版（四葉修復版）生產序列登錄。瑪麗達·克魯斯（12妹）"},{"id":"mission-190","number":"190","reward":"","description":"束之外的艦船：機動戰士高達UC版擬·亞加瑪登錄生產序列。獎勵：奧托·米達斯&擬·亞加瑪船員"},{"id":"mission-191","number":"191","reward":"","description":"流星之納米達：01《獨角獸之日》章節中，巴納吉將瑪麗達擊墜。獎勵：達克亞&米科特"},{"id":"mission-192","number":"192","reward":"","description":"拉普拉斯事變：完成01《獨角獸之日》章節。獎勵：諾姆"},{"id":"mission-193","number":"193","reward":"","description":"齒輪的執著：完成03《拉普拉斯的亡靈》章節。獎勵：達古扎"},{"id":"mission-194","number":"194","reward":"","description":"沒有登上彩虹的男子：將與布萊德相遇的全部被高達認可的少年們登錄招募列表。（阿姆羅、卡繆、傑多、巴納吉）獎勵：布拉德·諾亞"},{"id":"mission-195","number":"195","reward":"","description":"洽安的計謀：傑斯塔與傑斯塔·加農登錄生產序列。納吉爾&特里斯塔隊"},{"id":"mission-196","number":"196","reward":"","description":"沒有完結的戰爭：偽裝貨物船（格蘭謝爾）登錄生產序列。獎勵：斯貝洛亞，辛基曼&格蘭謝爾隊"},{"id":"mission-197","number":"197","reward":"","description":"哀傷的一擊：03《拉普拉斯的亡靈》章節中，巴納吉將吉爾波亞擊墜。獎勵：吉爾波亞"},{"id":"mission-198","number":"198","reward":"","description":"偶像的狂信者：完成05《宇宙與地球》章節。獎勵：安傑羅"},{"id":"mission-199","number":"199","reward":"","description":"血的咒縛：04《在重力之井地》章節中，利迪將羅妮擊墜。獎勵：羅妮·坎貝"},{"id":"mission-200","number":"200","reward":"","description":"昔日的亡靈：完成04《在重力之井地》章節。獎勵：約姆"},{"id":"mission-201","number":"201","reward":"","description":"開端之地：席爾瓦·巴雷特（禿子駕駛的機體）登錄生產序列。格艾爾·江（禿子管家）"},{"id":"mission-202","number":"202","reward":"","description":"赤色彗星再臨：01《獨角獸之日》章節中，兩回合內擊墜布隆達爾。獎勵：銅級晶片"},{"id":"mission-203","number":"203","reward":"","description":"宇宙與惑星：05《宇宙與地球》章節中，巴納吉將布隆達爾擊墜。獎勵：銀級晶片"},{"id":"mission-204","number":"204","reward":"","description":"請相信以可能性為名的神：米內巴·扎比全世界演說達成。（按06章節要求過關即可）獎勵：金級晶片"}]},{"name":"OTHER","items":[{"id":"mission-205","number":"205","reward":"","description":"真紅之閃電：真紅之閃電專用機（紅色機體與其他吉翁特定機體設計獲得）登錄生產序列。獎勵：喬尼·蘭迪"},{"id":"mission-206","number":"206","reward":"","description":"虹霓之白狼：白狼專用機（白色機體與其他特定吉翁機體設計獲得）生產序列登錄。獎勵：辛·瑪茨那卡（松永真）"},{"id":"mission-207","number":"207","reward":"","description":"ALICE的懺悔：EX-S高達生產序列登錄。獎勵：留·魯茲"},{"id":"mission-208","number":"208","reward":"","description":"ぺズン（貝森？）的反亂：高達MK-V（高達MK5)生產序列登錄。獎勵：布雷布"},{"id":"mission-209","number":"209","reward":"","description":"歐羅巴作戰：自軍含NPC的戰艦任意一艘進行艦組攻擊並且下轄九台機體參戰的狀態下，對敵人一機進行同時攻擊。(10打1）獎勵：銀級晶片"},{"id":"mission-210","number":"210","reward":"","description":"星一號作戰：自軍含NPC的戰艦任意一艘進行艦組攻擊並且下轄九台機體參戰的狀態下，對敵人九機進行同時攻擊。(10打9）獎勵：銀級晶片"},{"id":"mission-211","number":"211","reward":"","description":"一年戰爭：完成描述一年戰爭的全劇本（機動戰士高達至口袋戰爭）。獎勵：金級晶片"},{"id":"mission-212","number":"212","reward":"","description":"木馬與高達：生產序列中30機以上登錄。獎勵：高達6號·未完成狀態"},{"id":"mission-213","number":"213","reward":"","description":"亡靈的子彈：生產序列中40機以上登錄。獎勵：高達試做0號機"},{"id":"mission-214","number":"214","reward":"","description":"沉睡的大蛇：生產序列中50機以上登錄。獎勵：約翰剛多（一發屋）"},{"id":"mission-215","number":"215","reward":"","description":"強化人類開發計劃：生產序列中75機以上登錄。獎勵：高達MK2試做0號機&塞羅·姆拉薩美"},{"id":"mission-216","number":"216","reward":"","description":"普羅斯貝隆一號落下事件：生產序列中100機以上登錄。獎勵：Z高達3號機"},{"id":"mission-217","number":"217","reward":"","description":"（天啟）第四位騎士：以HARD難度完成任意劇本全章節。獎勵：死亡騎士（陸戰式樣）"},{"id":"mission-218","number":"218","reward":"","description":"銀之子彈：以EXTRA難度完成任意劇本全章節。獎勵：席爾瓦·巴雷特（浮游炮實驗型）"},{"id":"mission-219","number":"219","reward":"","description":"另一個未來：最終章《世界沉睡之日》中，全小繭出現後將逆A高達黑歷史版擊墜。（消滅版面全部小繭會刷新，消滅至不在刷新為止）獎勵：G世紀徽章(晶片）"},{"id":"mission-220","number":"220","reward":"","description":"站立於大地：最終章《世界沉睡之日》中，擊破逆A高達黑歷史版後，再將隱藏機體擊墜。獎勵：G-塞爾夫（完美背包）&貝魯利·賽娜姆"},{"id":"mission-221","number":"221","reward":"","description":"人所看到的終極思維：以HELL難度完成《機動戰士高達UC》全章節。獎勵：光之結晶體獨角獸高達"}]}];
+    const STORAGE_KEY = 'sd-gundam-g.progress.v1';
+    const stagesRoot = document.getElementById('stages');
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const total = DATA.reduce((sum, section) => sum + section.items.length, 0);
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function loadCompleted() {
+      try {
+        const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return new Set(Array.isArray(value) ? value : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    const completed = loadCompleted();
+
+    stagesRoot.innerHTML = DATA.map((section, sectionIndex) => `
+      <details class="stage" data-stage="${sectionIndex}" ${sectionIndex === 0 ? 'open' : ''}>
+        <summary class="stage-summary">
+          <span class="stage-index">${String(sectionIndex + 1).padStart(2, '0')}</span>
+          <span class="stage-title">${escapeHtml(section.name)}</span>
+          <span class="stage-meta"><b data-stage-done>0</b> / <span>${section.items.length}</span></span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </summary>
+        <div class="mission-list">
+          ${section.items.map((item) => `
+            <article class="mission" data-id="${item.id}" data-search="${escapeHtml((section.name + ' ' + item.number + ' ' + item.description + ' ' + item.reward).toLocaleLowerCase('zh-Hant'))}">
+              <label class="mission-label">
+                <input class="mission-check" type="checkbox" aria-label="標記第 ${escapeHtml(item.number)} 項為完成" ${completed.has(item.id) ? 'checked' : ''}>
+                <span class="mission-copy">
+                  <span class="mission-top">
+                    <span class="mission-no">MISSION ${escapeHtml(item.number)}</span>
+                    <span class="done-label">COMPLETED</span>
+                  </span>
+                  <span class="description">${escapeHtml(item.description)}</span>
+                  ${item.reward ? `<span class="reward"><b>獎勵</b><span>${escapeHtml(item.reward)}</span></span>` : ''}
+                </span>
+              </label>
+            </article>
+          `).join('')}
+        </div>
+      </details>
+    `).join('');
+
+    const missionEls = [...document.querySelectorAll('.mission')];
+    const stageEls = [...document.querySelectorAll('.stage')];
+
+    function saveCompleted() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+    }
+
+    function updateProgress() {
+      missionEls.forEach((mission) => {
+        mission.classList.toggle('is-done', completed.has(mission.dataset.id));
+      });
+
+      stageEls.forEach((stage) => {
+        const missions = [...stage.querySelectorAll('.mission')];
+        const done = missions.filter((mission) => completed.has(mission.dataset.id)).length;
+        stage.querySelector('[data-stage-done]').textContent = done;
+      });
+
+      const done = completed.size;
+      const percent = total ? (done / total) * 100 : 0;
+      document.getElementById('doneCount').textContent = done;
+      document.getElementById('remainingCount').textContent = total - done;
+      document.getElementById('progressFill').style.width = percent + '%';
+      const progress = document.querySelector('[role="progressbar"]');
+      progress.setAttribute('aria-valuenow', done);
+      progress.setAttribute('aria-valuetext', `已完成 ${done} 項，共 ${total} 項`);
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLocaleLowerCase('zh-Hant');
+      const status = statusFilter.value;
+      let visibleCount = 0;
+
+      stageEls.forEach((stage) => {
+        let stageVisible = 0;
+        stage.querySelectorAll('.mission').forEach((mission) => {
+          const isDone = completed.has(mission.dataset.id);
+          const matchesSearch = !query || mission.dataset.search.includes(query);
+          const matchesStatus = status === 'all' || (status === 'done' && isDone) || (status === 'pending' && !isDone);
+          const visible = matchesSearch && matchesStatus;
+          mission.hidden = !visible;
+          if (visible) stageVisible += 1;
+        });
+        stage.hidden = stageVisible === 0;
+        if (query && stageVisible > 0) stage.open = true;
+        visibleCount += stageVisible;
+      });
+
+      document.getElementById('resultCount').textContent = `顯示 ${visibleCount} 項`;
+      document.getElementById('emptyState').classList.toggle('visible', visibleCount === 0);
+    }
+
+    stagesRoot.addEventListener('change', (event) => {
+      if (!event.target.matches('.mission-check')) return;
+      const mission = event.target.closest('.mission');
+      if (event.target.checked) completed.add(mission.dataset.id);
+      else completed.delete(mission.dataset.id);
+      saveCompleted();
+      updateProgress();
+      applyFilters();
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    statusFilter.addEventListener('change', applyFilters);
+    document.getElementById('expandAll').addEventListener('click', () => {
+      stageEls.filter((stage) => !stage.hidden).forEach((stage) => stage.open = true);
+    });
+    document.getElementById('collapseAll').addEventListener('click', () => {
+      stageEls.forEach((stage) => stage.open = false);
+    });
+
+    updateProgress();
+    applyFilters();
+  </script>
+</body>
+</html>
