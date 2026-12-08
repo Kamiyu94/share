@@ -31,7 +31,7 @@
     .hero { padding: clamp(2.25rem, 6vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem); background: var(--dark); color: var(--white); }
     .course { color: var(--accent); font-size: .98rem; font-weight: 700; letter-spacing: .13em; }
     h1 { margin-top: .55rem; font-size: clamp(2.3rem, 6vw, 4.4rem); line-height: 1.18; letter-spacing: -.035em; }
-    .hero p + p { margin-top: 1.15rem; color: #e1ece3; max-width: 40rem; font-size: clamp(1.05rem, 2.2vw, 1.25rem); }
+    .hero h1 + p { margin-top: 1.15rem; color: #e1ece3; max-width: 40rem; font-size: clamp(1.05rem, 2.2vw, 1.25rem); }
     nav ul { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
     nav a { display: block; min-height: 44px; padding: .55rem 1rem; background: var(--accent); color: var(--dark); font-weight: 750; text-decoration: none; border-radius: 6px; }
     nav a:hover { text-decoration: underline; }
@@ -69,7 +69,7 @@
     @media print {
       body, .hero { background: #fff; color: #000; }
       .hero, main { padding-block: .7rem; }
-      .course, .hero p + p { color: #222; }
+      .course, .hero h1 + p { color: #222; }
       nav, .skip, footer { display: none; }
       section { break-inside: avoid; }
     }
